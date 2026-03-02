@@ -3,6 +3,10 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django import forms
 from .models import InfrastructureObject, CableRoute, ObjectHistory
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.models import Group
+
 
 class InfrastructureObjectForm(forms.ModelForm):
     class Meta:
@@ -157,3 +161,56 @@ class ObjectHistoryAdmin(admin.ModelAdmin):
     list_display = ["infrastructure_object", "action", "performed_by", "performed_date"]
     search_fields = ["infrastructure_object__name", "description"]
     list_filter = ["action", "performed_date"]
+
+
+
+User = get_user_model()
+
+# Скрываем/закрываем управление Users/Groups для НЕ superuser
+class LockedUserAdmin(DjangoUserAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+class LockedGroupAdmin(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+# пере-регистрируем
+try:
+    admin.site.unregister(User)
+except admin.sites.NotRegistered:
+    pass
+
+try:
+    admin.site.unregister(Group)
+except admin.sites.NotRegistered:
+    pass
+
+admin.site.register(User, LockedUserAdmin)
+admin.site.register(Group, LockedGroupAdmin)

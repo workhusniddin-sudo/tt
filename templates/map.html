@@ -312,15 +312,214 @@
 
     /* Layers top-right (base only) */
     .leaflet-top.leaflet-right .leaflet-control-layers {
-      margin-top: 12px;
+      margin-top: 60px;
       margin-right: 12px;
     }
 
     /* ✅ УБРАЛИ любые нижние сообщения */
     #result { display:none !important; }
+
+
+    /* ===== AUTH (login/register) top-right ===== */
+.auth-topbar{
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1400;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.auth-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid #e6e9ee;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  cursor:pointer;
+  font-weight:900;
+  color:#111827;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.10);
+  transition: transform 160ms ease;
+}
+.auth-btn:hover{ transform: translateY(-1px); }
+.auth-btn.primary{
+  border:none;
+  color:#fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 12px 26px rgba(37,99,235,0.28);
+}
+
+/* ===== AUTH MODAL ===== */
+.auth-modal{
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15,23,42,0.45);
+  backdrop-filter: blur(4px);
+  padding: 18px;
+}
+.auth-modal.open{ display:flex; }
+
+.auth-card{
+  width: min(420px, 100%);
+  background:#fff;
+  border-radius:18px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.22);
+  overflow:hidden;
+}
+
+.auth-card-head{
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#f8fafc;
+  border-bottom:1px solid #eef2f7;
+}
+.auth-card-title{
+  font-weight:900;
+  color:#111827;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.auth-close{
+  width:38px;
+  height:38px;
+  border-radius:14px;
+  border:1px solid #e6e9ee;
+  background:#fff;
+  cursor:pointer;
+  font-weight:900;
+}
+
+.auth-card-body{ padding:14px 16px 16px; }
+
+.auth-tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.auth-tab{
+  flex:1;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid #e6e9ee;
+  background:#fff;
+  cursor:pointer;
+  font-weight:900;
+  color:#111827;
+}
+.auth-tab.active{
+  background:#111827;
+  color:#fff;
+  border-color:#111827;
+}
+
+.auth-field{ display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+.auth-label{ font-size:12px; color:#6b7280; font-weight:800; }
+.auth-input{
+  width:100%;
+  padding:11px 12px;
+  border-radius:14px;
+  border:1px solid #e6e9ee;
+  font-size:15px;
+  outline:none;
+}
+.auth-input:focus{ border-color:#93c5fd; box-shadow: 0 0 0 4px rgba(59,130,246,0.12); }
+
+.auth-submit{
+  width:100%;
+  margin-top:12px;
+  padding:12px 14px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:900;
+  color:#fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 12px 26px rgba(37,99,235,0.28);
+}
+.auth-hint{ margin-top:10px; font-size:12px; color:#6b7280; line-height:1.35; }
+.auth-error{ margin-top:10px; font-size:13px; color:#dc2626; font-weight:800; display:none; }
+
+/* on mobile, keep top buttons above panel */
+@media (max-width:768px){
+  .auth-topbar{ top: 10px; right: 10px; }
+  .auth-btn{ padding:9px 10px; border-radius:12px; }
+}
+
   </style>
 </head>
 <body>
+
+  <!-- ===== AUTH TOP BUTTONS (right-top) ===== -->
+<div class="auth-topbar" id="authTopbar">
+  <button class="auth-btn" id="btnLogin"><i class="fas fa-sign-in-alt"></i> Вход</button>
+  <button class="auth-btn primary" id="btnRegister"><i class="fas fa-user-plus"></i> Регистрация</button>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="auth-modal" id="authModal" aria-hidden="true">
+  <div class="auth-card" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
+    <div class="auth-card-head">
+      <div class="auth-card-title"><i class="fas fa-user-lock"></i> Аккаунт</div>
+      <button class="auth-close" id="authCloseBtn" title="Закрыть">✕</button>
+    </div>
+
+    <div class="auth-card-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin">Вход</button>
+        <button class="auth-tab" id="tabRegister">Регистрация</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <div class="auth-field">
+          <div class="auth-label">Логин</div>
+          <input class="auth-input" id="loginUsername" autocomplete="username" />
+        </div>
+        <div class="auth-field">
+          <div class="auth-label">Пароль</div>
+          <input class="auth-input" id="loginPassword" type="password" autocomplete="current-password" />
+        </div>
+        <button class="auth-submit" type="submit">Войти</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" style="display:none;">
+        <div class="auth-field">
+          <div class="auth-label">Логин</div>
+          <input class="auth-input" id="regUsername" autocomplete="username" />
+        </div>
+        <div class="auth-field">
+          <div class="auth-label">Пароль</div>
+          <input class="auth-input" id="regPassword1" type="password" autocomplete="new-password" />
+        </div>
+        <div class="auth-field">
+          <div class="auth-label">Повтор пароля</div>
+          <input class="auth-input" id="regPassword2" type="password" autocomplete="new-password" />
+        </div>
+        <button class="auth-submit" type="submit">Создать аккаунт</button>
+        <div class="auth-hint">
+          Аккаунт будет “только чтение”. Редактирование появится только если супер-админ даст роль Editor.
+        </div>
+      </form>
+
+      <div class="auth-error" id="authError"></div>
+    </div>
+  </div>
+</div>
+
 
   <button id="panelFab" class="panel-fab" onclick="openPanel()">
     ☰ Панель
@@ -931,6 +1130,134 @@
   renderLayerToggles();
   loadMapData();
   setTimeout(function(){ map.invalidateSize(); }, 300);
+
+  
+  // ===== AUTH UI + API =====
+
+// 1) helper: csrf for Django
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
+}
+const CSRF_TOKEN = getCookie('csrftoken');
+
+function apiFetch(url, options){
+  options = options || {};
+  options.headers = options.headers || {};
+  // Django expects CSRF on unsafe methods
+  if (!options.headers['Content-Type'] && options.body) {
+    options.headers['Content-Type'] = 'application/json';
+  }
+  if (CSRF_TOKEN) {
+    options.headers['X-CSRFToken'] = CSRF_TOKEN;
+  }
+  options.credentials = 'same-origin';
+  return fetch(url, options);
+}
+
+// 2) modal open/close
+const authModal = document.getElementById('authModal');
+const btnLogin = document.getElementById('btnLogin');
+const btnRegister = document.getElementById('btnRegister');
+const authCloseBtn = document.getElementById('authCloseBtn');
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const authError = document.getElementById('authError');
+
+function openAuth(mode){
+  authModal.classList.add('open');
+  authModal.setAttribute('aria-hidden','false');
+  authError.style.display = 'none';
+  authError.innerText = '';
+  if (mode === 'register') switchToRegister();
+  else switchToLogin();
+}
+function closeAuth(){
+  authModal.classList.remove('open');
+  authModal.setAttribute('aria-hidden','true');
+}
+
+function switchToLogin(){
+  tabLogin.classList.add('active');
+  tabRegister.classList.remove('active');
+  loginForm.style.display = 'block';
+  registerForm.style.display = 'none';
+}
+function switchToRegister(){
+  tabRegister.classList.add('active');
+  tabLogin.classList.remove('active');
+  loginForm.style.display = 'none';
+  registerForm.style.display = 'block';
+}
+
+btnLogin.addEventListener('click', ()=> openAuth('login'));
+btnRegister.addEventListener('click', ()=> openAuth('register'));
+authCloseBtn.addEventListener('click', closeAuth);
+authModal.addEventListener('click', (e)=>{ if(e.target === authModal) closeAuth(); });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeAuth(); });
+
+tabLogin.addEventListener('click', switchToLogin);
+tabRegister.addEventListener('click', switchToRegister);
+
+function showAuthError(msg){
+  authError.innerText = msg || 'Ошибка';
+  authError.style.display = 'block';
+}
+
+// 3) submit login/register
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  try{
+    const r = await apiFetch('/api/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) throw new Error(data.detail || data.error || 'Неверный логин или пароль');
+
+    closeAuth();
+    // после логина можно обновить UI/права
+    // например перезагрузить карту или показать кнопки редактирования
+    loadMapData(); // у тебя уже есть
+  }catch(err){
+    showAuthError(err.message);
+  }
+});
+
+registerForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const username = document.getElementById('regUsername').value.trim();
+  const p1 = document.getElementById('regPassword1').value;
+  const p2 = document.getElementById('regPassword2').value;
+  if (p1 !== p2) { showAuthError('Пароли не совпадают'); return; }
+
+  try{
+    const r = await apiFetch('/api/auth/register/', {
+      method: 'POST',
+      body: JSON.stringify({ username, password: p1 })
+    });
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) throw new Error(data.detail || data.error || 'Ошибка регистрации');
+
+    // после регистрации сразу логиним (удобно)
+    const r2 = await apiFetch('/api/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ username, password: p1 })
+    });
+    if (!r2.ok) throw new Error('Аккаунт создан, но вход не выполнен');
+    closeAuth();
+    loadMapData();
+  }catch(err){
+    showAuthError(err.message);
+  }
+});
 
   </script>
 </body>
